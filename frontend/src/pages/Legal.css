@@ -1,0 +1,3 @@
+.legal { display: flex; flex-direction: column; gap: 16px; }
+.legal h1 { font-size: 2rem; font-weight: 700; }
+.legal p { color: var(--muted); max-width: 62ch; }

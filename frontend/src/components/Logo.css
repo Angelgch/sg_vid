@@ -1,0 +1,5 @@
+.logo { display: block; filter: var(--logo-filter); }
+.logo--always { animation: logo-spin 1.4s linear infinite; }
+.logo--hover { transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+a:hover > .logo--hover, .logo--hover:hover { transform: rotate(360deg); }
+@keyframes logo-spin { to { transform: rotate(360deg); } }

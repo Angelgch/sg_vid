@@ -1,0 +1,6 @@
+.fmt { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.fmt__tabs { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
+.fmt__tab { border: 0; background: transparent; padding: 8px 18px; border-radius: 999px; color: var(--muted); }
+.fmt__tab.is-active { background: var(--text); color: var(--bg); }
+.fmt__quality { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .95rem; }
+.fmt__quality select { padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }

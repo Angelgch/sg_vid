@@ -1,0 +1,4 @@
+.platforms { display: flex; flex-wrap: wrap; gap: 8px; }
+.platforms__chip { padding: 7px 16px; border-radius: 999px; border: 1px solid var(--line); background: transparent; font-size: .95rem; color: var(--muted); }
+.platforms__chip:hover { border-color: var(--text); color: var(--text); }
+.platforms__chip.is-active { background: var(--text); border-color: var(--text); color: var(--bg); }

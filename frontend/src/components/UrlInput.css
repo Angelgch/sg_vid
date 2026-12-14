@@ -1,0 +1,6 @@
+.url { display: flex; gap: 8px; flex-wrap: wrap; }
+.url__input {
+  flex: 1 1 260px; min-width: 0; padding: 12px 18px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface);
+}
+.url__input:focus { outline: none; border-color: var(--text); }
