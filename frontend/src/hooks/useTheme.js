@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
 
-const systemDark = () => window.matchMedia("(prefers-color-scheme: dark)").matches;
-
+// Siempre abre en modo claro (ignora el tema del sistema y no recuerda nada).
+// El botón cambia el tema solo mientras la página está abierta.
 export function useTheme() {
-  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || (systemDark() ? "dark" : "light"));
+  const [theme, setTheme] = useState("light");
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    try { localStorage.setItem("sg_theme", theme); } catch {}
   }, [theme]);
 
   return [theme, () => setTheme((t) => (t === "dark" ? "light" : "dark"))];
