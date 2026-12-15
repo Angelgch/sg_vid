@@ -1,6 +1,29 @@
-.url { display: flex; gap: 8px; flex-wrap: wrap; }
-.url__input {
-  flex: 1 1 260px; min-width: 0; padding: 12px 18px; border-radius: 999px;
-  border: 1px solid var(--line); background: var(--surface);
+.url { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.url__field {
+  flex: 1 1 360px; min-width: 0; display: flex; align-items: center; gap: 6px;
+  padding: 5px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
+  transition: border-color .15s;
 }
-.url__input:focus { outline: none; border-color: var(--text); }
+.url__field:focus-within { border-color: var(--text); outline: 2px solid var(--text); outline-offset: 2px; }
+.url__input { flex: 1; min-width: 0; padding: 10px 14px 10px 8px; border: 0; background: transparent; outline: none; }
+.url__input::placeholder { color: var(--muted); opacity: .8; }
+
+.url__actions { display: flex; gap: 8px; }
+.url__actions .btn { height: 48px; padding-top: 0; padding-bottom: 0; }
+.url__actions .btn--icon { width: 48px; padding: 0; }
+
+/* Animación de "barrer": la escoba se mueve y el texto sale volando */
+.url__clear svg { width: 24px; height: 24px; flex: none; transform-origin: 50% 90%; }
+.url.is-sweeping .url__clear svg { animation: broom-sweep .42s ease-in-out; }
+.url.is-sweeping .url__input { animation: text-sweep .42s ease-in forwards; }
+.url.is-sweeping .badge { opacity: .35; transition: opacity .3s; }
+
+@keyframes broom-sweep {
+  0%   { transform: rotate(0); }
+  25%  { transform: rotate(-32deg); }
+  50%  { transform: rotate(32deg); }
+  75%  { transform: rotate(-18deg); }
+  100% { transform: rotate(0); }
+}
+@keyframes text-sweep { to { transform: translateX(56px); opacity: 0; } }

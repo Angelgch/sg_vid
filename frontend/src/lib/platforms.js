@@ -1,20 +1,45 @@
-// Para añadir una plataforma: una línea aquí (y su dominio en ALLOWED_HOSTS del backend).
+// Para añadir una plataforma: una entrada aquí + sus dominios en DEFAULT_HOSTS (backend/src/config.ts).
 export const PLATFORMS = [
-  { id: "x", name: "X", hosts: ["x.com", "twitter.com"], example: "https://x.com/usuario/status/123…" },
-  { id: "tiktok", name: "TikTok", hosts: ["tiktok.com"], example: "https://www.tiktok.com/@usuario/video/123…" },
-  { id: "instagram", name: "Instagram", hosts: ["instagram.com"], example: "https://www.instagram.com/reel/abc…" },
-  { id: "facebook", name: "Facebook", hosts: ["facebook.com"], example: "https://www.facebook.com/watch/?v=123…" },
-  { id: "reddit", name: "Reddit", hosts: ["reddit.com"], example: "https://www.reddit.com/r/sub/comments/…" },
-  { id: "vimeo", name: "Vimeo", hosts: ["vimeo.com"], example: "https://vimeo.com/123456" },
+  { id: "youtube", name: "YouTube", hosts: ["youtube.com", "youtu.be"] },
+  { id: "x", name: "X", hosts: ["x.com", "twitter.com"] },
+  { id: "tiktok", name: "TikTok", hosts: ["tiktok.com"] },
+  { id: "instagram", name: "Instagram", hosts: ["instagram.com"] },
+  { id: "facebook", name: "Facebook", hosts: ["facebook.com", "fb.watch"] },
+  { id: "reddit", name: "Reddit", hosts: ["reddit.com", "redd.it"] },
+  { id: "twitch", name: "Twitch", hosts: ["twitch.tv"] },
+  { id: "vimeo", name: "Vimeo", hosts: ["vimeo.com"] },
+  { id: "soundcloud", name: "SoundCloud", hosts: ["soundcloud.com"] },
+  { id: "dailymotion", name: "Dailymotion", hosts: ["dailymotion.com", "dai.ly"] },
+  { id: "pinterest", name: "Pinterest", hosts: ["pinterest.com", "pin.it"] },
 ];
 
-export function detectPlatform(raw) {
+/** Acepta "youtube.com/watch?v=..." sin https y lo completa. */
+export function normalizeUrl(raw) {
+  const t = raw.trim();
+  if (!t || /\s/.test(t) || /^https?:\/\//i.test(t)) return t;
+  return /^[\w-]+(\.[\w-]+)+(\/|\?|$)/.test(t) ? `https://${t}` : t;
+}
+
+function parse(raw) {
   try {
-    const host = new URL(raw.trim()).hostname.replace(/^www\./, "").toLowerCase();
-    return PLATFORMS.find((p) => p.hosts.some((h) => host === h || host.endsWith("." + h))) ?? null;
+    return new URL(normalizeUrl(raw));
   } catch {
     return null;
   }
+}
+
+/** ¿Parece un enlace completo? (para no marcar error mientras la persona aún escribe) */
+export function isUrl(raw) {
+  const u = parse(raw);
+  return !!u && /^https?:$/.test(u.protocol) && u.hostname.includes(".");
+}
+
+/** Detecta la plataforma a partir del enlace. Devuelve null si no es compatible. */
+export function detectPlatform(raw) {
+  const u = parse(raw);
+  if (!u || !/^https?:$/.test(u.protocol)) return null;
+  const host = u.hostname.replace(/^www\./, "").toLowerCase();
+  return PLATFORMS.find((p) => p.hosts.some((h) => host === h || host.endsWith("." + h))) ?? null;
 }
 
 export const FORMATS = {

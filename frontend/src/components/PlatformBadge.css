@@ -1,0 +1,18 @@
+.badge {
+  flex: none; display: inline-grid; place-items: center; overflow: hidden;
+  min-width: 8.6rem; height: 38px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--line); font-size: .92rem; font-weight: 500; white-space: nowrap;
+  color: var(--muted);
+  /* el "relleno": un fondo que crece de izquierda a derecha cuando se detecta la plataforma */
+  background-image: linear-gradient(var(--text), var(--text));
+  background-repeat: no-repeat; background-position: left;
+  background-size: 0% 100%;
+  transition: background-size .4s cubic-bezier(.2, .7, .2, 1), color .25s, border-color .25s;
+}
+.badge.is-found { background-size: 100% 100%; color: var(--bg); border-color: var(--text); }
+.badge.is-error { color: var(--error); border-color: var(--error); }
+
+.badge__word { animation: badge-in .35s cubic-bezier(.2, .7, .2, 1); }
+@keyframes badge-in { from { transform: translateY(70%); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (max-width: 520px) { .badge { min-width: 7.2rem; padding: 0 10px; font-size: .85rem; } }

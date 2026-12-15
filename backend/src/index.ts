@@ -9,7 +9,10 @@ import { downloadRouter } from "./routes/download.js";
 const app = express();
 app.set("trust proxy", 1); // detrás del proxy de Render/Fly/Railway
 app.use(cors({ origin: config.corsOrigin }));
-app.use(rateLimit({ windowMs: 60_000, limit: 20, standardHeaders: true, legacyHeaders: false }));
+
+if (config.rateLimitPerMinute > 0) {
+  app.use(rateLimit({ windowMs: 60_000, limit: config.rateLimitPerMinute, standardHeaders: true, legacyHeaders: false }));
+}
 
 app.get("/health", (_req, res) => res.json({ ok: true }));
 app.use("/api", infoRouter, downloadRouter);

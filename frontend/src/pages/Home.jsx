@@ -1,47 +1,72 @@
 import { useEffect, useRef, useState } from "react";
 import Logo from "../components/Logo.jsx";
-import PlatformPicker from "../components/PlatformPicker.jsx";
 import UrlInput from "../components/UrlInput.jsx";
 import ResultCard from "../components/ResultCard.jsx";
 import { fetchInfo } from "../lib/api.js";
-import { PLATFORMS, detectPlatform } from "../lib/platforms.js";
+import { detectPlatform, isUrl, normalizeUrl } from "../lib/platforms.js";
 import "./Home.css";
 
+const SWEEP_MS = 420; // duración de la animación de la escoba (igual que en el CSS)
+
 export default function Home() {
-  const [platformId, setPlatformId] = useState("x");
   const [url, setUrl] = useState("");
   const [status, setStatus] = useState("idle"); // idle | loading | ready | error
   const [info, setInfo] = useState(null);
   const [error, setError] = useState("");
+  const [sweeping, setSweeping] = useState(false);
   const abortRef = useRef(null);
+  const timerRef = useRef(null);
 
-  const platform = PLATFORMS.find((p) => p.id === platformId);
+  // La plataforma se detecta sola a partir del enlace
+  const platform = detectPlatform(url);
+  const unsupported = isUrl(url) && !platform;
+  const canClear = url !== "" || status !== "idle";
 
-  // Si pegas un enlace de otra plataforma, la selecciona sola
-  useEffect(() => {
-    const found = detectPlatform(url);
-    if (found && found.id !== platformId) setPlatformId(found.id);
-  }, [url]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => {
+    abortRef.current?.abort();
+    clearTimeout(timerRef.current);
+  }, []);
 
-  function changeUrl(v) {
-    setUrl(v);
-    if (status !== "idle") { setStatus("idle"); setInfo(null); setError(""); }
+  function resetResult() {
+    abortRef.current?.abort();
+    setStatus("idle");
+    setInfo(null);
+    setError("");
+  }
+
+  // Si editas el enlace, el resultado anterior ya no aplica: se limpia
+  function changeUrl(value) {
+    setUrl(value);
+    if (status !== "idle") resetResult();
+  }
+
+  // Botón de la escoba: anima y deja todo en blanco (enlace, resultado y opciones)
+  function clearAll() {
+    if (sweeping || !canClear) return;
+    setSweeping(true);
+    timerRef.current = setTimeout(() => {
+      resetResult();
+      setUrl("");
+      setSweeping(false);
+    }, SWEEP_MS);
   }
 
   async function analyze() {
-    const found = detectPlatform(url);
-    if (!found) { setStatus("error"); setError("Pega un enlace completo (empieza con https://)."); return; }
-
+    if (!platform) return;
     abortRef.current?.abort();
     const ctrl = new AbortController();
     abortRef.current = ctrl;
-    setStatus("loading"); setError("");
+    setStatus("loading");
+    setError("");
+    setInfo(null);
     try {
-      const data = await fetchInfo(url.trim(), ctrl.signal);
-      setInfo(data); setStatus("ready");
+      const data = await fetchInfo(normalizeUrl(url), ctrl.signal);
+      setInfo(data);
+      setStatus("ready");
     } catch (e) {
       if (e.name === "AbortError") return;
-      setError(e.message); setStatus("error");
+      setError(e.message);
+      setStatus("error");
     }
   }
 
@@ -56,16 +81,28 @@ export default function Home() {
       </section>
 
       <section className="home__form" aria-live="polite">
-        <PlatformPicker value={platformId} onChange={setPlatformId} />
         <UrlInput
           value={url}
           onChange={changeUrl}
           onSubmit={analyze}
-          placeholder={platform.example}
+          onClear={clearAll}
+          platform={platform}
+          unsupported={unsupported}
           loading={status === "loading"}
+          sweeping={sweeping}
+          canClear={canClear && !sweeping}
         />
-        {status === "error" && <p className="home__error" role="alert">{error}</p>}
-        {status === "ready" && info && <ResultCard url={url.trim()} info={info} />}
+        {status === "error" && (
+          <p className={"home__error" + (sweeping ? " is-sweeping" : "")} role="alert">{error}</p>
+        )}
+        {unsupported && status !== "error" && (
+          <p className="home__hint">Esa plataforma todavía no está disponible.</p>
+        )}
+        {status === "ready" && info && (
+          <div className={"home__result" + (sweeping ? " is-sweeping" : "")}>
+            <ResultCard url={normalizeUrl(url)} info={info} />
+          </div>
+        )}
       </section>
     </div>
   );

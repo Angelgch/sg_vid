@@ -1,5 +1,15 @@
-.logo { display: block; filter: var(--logo-filter); }
-.logo--always { animation: logo-spin 1.4s linear infinite; }
-.logo--hover { transition: transform .8s cubic-bezier(.2,.7,.2,1); }
-a:hover > .logo--hover, .logo--hover:hover { transform: rotate(360deg); }
-@keyframes logo-spin { to { transform: rotate(360deg); } }
+.logo { width: var(--s); height: var(--s); flex: none; }
+.logo__img {
+  display: block; width: 100%; height: 100%;
+  filter: var(--logo-filter);
+  --p: calc(var(--s) * 3); /* fuerza de la perspectiva */
+  will-change: transform;
+}
+/* Giro de lado a lado (como el GIF): sobre el eje vertical. Para invertir el sentido usa -360deg */
+.logo__img.is-turning { animation: logo-turn 1.1s cubic-bezier(.45, 0, .2, 1) 1; }
+.logo__img.is-looping { animation: logo-turn 2.4s linear infinite; }
+
+@keyframes logo-turn {
+  from { transform: perspective(var(--p)) rotateY(0deg); }
+  to   { transform: perspective(var(--p)) rotateY(360deg); }
+}
